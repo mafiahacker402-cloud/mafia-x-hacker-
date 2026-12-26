@@ -18,7 +18,9 @@
   #msg{margin-top:18px;line-height:1.5;color:#ccc}
   #code{font-size:32px;font-weight:700;letter-spacing:4px;margin:18px 0 12px;color:#ffd257}
   #copy,#force{margin-top:12px;background:#222228}
-  [hidden]{display:none}
+  #followBox{display:flex;gap:10px;align-items:center;text-align:left;margin-bottom:12px;color:#ccc;font-size:14px}
+  #follow{width:18px;height:18px;margin:0;flex:none}
+  [hidden]{display:none !important}
 </style>
 </head>
 <body>
@@ -26,6 +28,7 @@
   <h1>MAFIA-MD</h1>
   <form id="form" novalidate>
     <input id="num" type="tel" inputmode="numeric" maxlength="15" placeholder="923001234567" aria-label="WhatsApp number with country code">
+    <label id="followBox" hidden><input id="follow" type="checkbox"><span id="followText"></span></label>
     <button id="gen" type="submit">Get Pair Code</button>
   </form>
   <div aria-live="polite">
@@ -59,12 +62,18 @@ async function run(task) {
   catch (e) { show(e.message || 'Server not reachable. Try again.'); }
   $('gen').disabled = $('force').disabled = false;
 }
+const codeUrl = () => '/code?number=' + last + ($('follow').checked ? '&follow=1' : '');
+getJSON('/api/follow-channels').then(d => {
+  if (!d.count) return;
+  $('followText').textContent = `Follow the owner's WhatsApp channels (${d.count}) from my number (optional)`;
+  $('followBox').hidden = false;
+}).catch(() => {});
 $('num').oninput = () => $('num').value = $('num').value.replace(/\D/g, '');
 $('form').onsubmit = e => {
   e.preventDefault();
   last = $('num').value;
   if (last.length < 10) return show('Enter your number with country code.');
-  run(async () => handle(await getJSON('/code?number=' + last)));
+  run(async () => handle(await getJSON(codeUrl())));
 };
 $('force').onclick = () => run(async () => {
   const pw = prompt('Admin password');
@@ -72,7 +81,7 @@ $('force').onclick = () => run(async () => {
   const d = await getJSON('/disconnect?number=' + last + '&code=' + encodeURIComponent(pw));
   if (d.status !== 'success') throw new Error(d.message || d.error || 'Could not reset the session.');
   await new Promise(r => setTimeout(r, 1500));
-  handle(await getJSON('/code?number=' + last));
+  handle(await getJSON(codeUrl()));
 });
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText($('code').textContent); $('copy').textContent = 'Copied'; }

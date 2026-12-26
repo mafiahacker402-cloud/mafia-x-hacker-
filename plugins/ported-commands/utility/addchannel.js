@@ -8,26 +8,17 @@
  *   .channellist                                    — poori list
  *
  * Wahi list hai jo admin panel (/admin) mein dikhti hai — MongoDB mein save
- * hoti hai, aur connected numbers khud us channel ko follow kar lete hain.
+ * hoti hai. Sirf wo number follow karta hai jo pairing page par checkbox tick kare.
  */
 const config = require('../../../config');
 const db = require('../../../lib/database');
 const { findChannel } = require('./getcid.js');
 
-const delay = (ms) => new Promise(r => setTimeout(r, ms));
+// Every paired user counts as "owner" of their own session, so the shared list
+// needs a stricter check: a message sent from a deployment owner's own number.
+const isDeploymentOwner = (sock, msg) =>
+  !!msg?.key?.fromMe && config.OWNER_NUMBER.includes(String(sock.user?.id || '').split(/[:@]/)[0]);
 const list = () => (Array.isArray(config.CHANNEL_IDS) ? config.CHANNEL_IDS : (config.CHANNEL_IDS = []));
-
-function followAll(jid) {
-  const sockets = global.__p29Sockets;
-  if (!sockets || !sockets.size) return;
-  (async () => {
-    for (const conn of sockets.values()) {
-      try { await conn.newsletterFollow(jid); } catch (_) {}
-      try { await conn.subscribeNewsletterUpdates(jid); } catch (_) {}
-      await delay(800);
-    }
-  })().catch(() => {});
-}
 
 async function resolveTarget(sock, msg, args) {
   const raw = (args || []).join(' ').trim();
@@ -53,7 +44,7 @@ module.exports = {
 
   async execute(sock, msg, args, extra) {
     const { reply, react } = extra;
-    if (!extra.isOwner) return reply('🔒 Ye command sirf bot owner ke liye hai.');
+    if (!isDeploymentOwner(sock, msg)) return reply('🔒 Ye command sirf bot owner ke liye hai.');
 
     const cmd = String(extra.command || '').toLowerCase();
 
@@ -107,14 +98,13 @@ module.exports = {
       return reply('❌ Database mein save nahi hua. Railway mein MONGODB_URI check karein.');
     }
     list().push(ch.id);
-    followAll(ch.id);
     await react('✅');
     return reply(
       '✅ *CHANNEL ADMIN PANEL MEIN ADD HO GAYA*\n━━━━━━━━━━━━━━━━━━\n' +
       (ch.name ? `📛 *Name:* ${ch.name}\n` : '') +
       `🆔 *ID:* ${ch.id}\n` +
       `📋 *Total channels:* ${list().length}\n━━━━━━━━━━━━━━━━━━\n` +
-      '_Connected numbers is channel ko khud follow kar lenge._'
+      '_Pairing page par jo user checkbox tick karega, wohi follow karega._'
     );
   },
 };
