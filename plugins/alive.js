@@ -46,37 +46,7 @@ ${brand && brand.ownerName ? `👑 *Owner*: ${brand.ownerName}\n` : ''}${brand &
 🎉 *Enjoy the Service!*
         `.trim();
 
-        // Check if the image is defined (local file, remote URL, or per-user custom image)
-        const imgTarget = (brand && brand.botImage) || ALIVE_IMG;
-        if (!imgTarget) {
-            throw new Error("ALIVE_IMG not set. Please set config.IMAGE_PATH.");
-        }
-        let imageSource;
-        if (typeof imgTarget === 'string' && imgTarget.startsWith('data:')) {
-            imageSource = Buffer.from(imgTarget.split(',')[1] || '', 'base64');
-        } else if (typeof imgTarget === 'string' && fs.existsSync(imgTarget)) {
-            imageSource = fs.readFileSync(imgTarget);
-        } else {
-            imageSource = { url: imgTarget };
-        }
-
-        // Send the message with image and caption — forwarded from
-        // the number's own channel if they set one, else the default channel.
-        const msgPayload = {
-            image: imageSource,
-            caption: formattedInfo,
-            contextInfo: {
-                mentionedJid: [m.sender],
-                forwardingScore: 999,
-                isForwarded: true,
-                forwardedNewsletterMessageInfo: {
-                    newsletterJid: channelJid,
-                    newsletterName: channelName,
-                    serverMessageId: 143
-                }
-            }
-        };
-        await conn.sendMessage(from, msgPayload, { quoted: fakevCard });
+        await conn.sendMessage(from, { text: formattedInfo, mentions: [m.sender] }, { quoted: fakevCard });
 
     } catch (error) {
         console.error("Error in alive command: ", error.message);

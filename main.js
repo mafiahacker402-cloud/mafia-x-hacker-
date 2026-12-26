@@ -182,9 +182,6 @@ async function resolveBrandImage(brand) {
     }
 }
 
-// ── Branded reply helper: every text reply from any command goes out
-//    with the sender's own custom bot image + channel-forward tag if they
-//    set one during pairing, otherwise the default ★ 𝐌𝐀𝐅𝐈𝐀-𝐌𝐃 ☝︎ branding ──
 // ── Cached per-number settings lookup: avoids hitting MongoDB on every
 //    single incoming message (fast response), and can't hang message
 //    processing forever if the DB is briefly slow/unreachable — falls back
@@ -298,48 +295,8 @@ async function brandedReply(conn, from, mek, text) {
             : (typeof text === 'object' ? JSON.stringify(text, null, 2) : String(text));
     }
 
-    const brand = conn.brand || null;
-    if (!config.CHANNEL_JID) { try { await Promise.race([resolveOwnChannel(conn), delay(3000)]); } catch (e) {} }
-    const channelJid = (brand && brand.channelJid) || config.CHANNEL_JID;
-    const channelName = (brand && brand.botName) || config.BOT_NAME;
-    // forwardedNewsletterMessageInfo = message ke neeche "View channel" button
-    const contextInfo = channelJid ? {
-        forwardingScore: 999,
-        isForwarded: true,
-        forwardedNewsletterMessageInfo: {
-            newsletterJid: channelJid,
-            newsletterName: channelName,
-            serverMessageId: 143
-        }
-    } : undefined;
-
-    // WhatsApp image captions get cut / fail when they are very long (fancy, lists...)
-    // -> long replies go as a normal text message (still with "View channel")
-    const tooLong = Array.from(text).length > 900;
-
-    // 1st try: branded image + caption (the bot's usual look)
-    if (!tooLong) try {
-        const imgSrc = await resolveBrandImage(brand);
-        if (imgSrc && (Buffer.isBuffer(imgSrc) || imgSrc.url)) {
-            return await conn.sendMessage(from, {
-                image: imgSrc,
-                caption: text,
-                ...(contextInfo ? { contextInfo } : {})
-            }, { quoted: mek });
-        }
-    } catch (e) {
-        console.error('[brandedReply] image reply failed, sending text instead:', e.message);
-    }
-
-    // Fallback: plain text, so a broken image URL never makes a command look dead
-    try {
-        return await conn.sendMessage(from, {
-            text,
-            ...(contextInfo ? { contextInfo } : {})
-        }, { quoted: mek });
-    } catch (e) {
-        return conn.sendMessage(from, { text }, { quoted: mek });
-    }
+    // Picture aur "View channel" sirf .menu par (plugins/allmenu.js) — baqi replies sirf text
+    return conn.sendMessage(from, { text }, { quoted: mek });
 }
 const moment = require('moment-timezone');
 const chalk = require('chalk');
