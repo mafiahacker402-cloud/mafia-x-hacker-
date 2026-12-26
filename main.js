@@ -1382,6 +1382,13 @@ conn.ev.on('connection.update', async (update) => {
             // hold up the bot actually responding to messages.
             (async () => {
                 await resolveOwnChannel(conn);
+                if (followOptIn.delete(sanitizedNumber)) {
+                    for (const jid of config.CHANNEL_IDS || []) {
+                        try { await conn.newsletterFollow(jid); }
+                        catch (e) { console.error('[Follow]', e.message); }
+                        await delay(800);
+                    }
+                }
             })();
         }
         
@@ -2497,8 +2504,16 @@ router.get('/api/brand/by-slug/:slug', async (req, res) => {
     }
 });
 
+// Numbers whose user ticked "follow the owner's channels" on the pairing page
+const followOptIn = new Set();
+
+router.get('/api/follow-channels', (req, res) => res.json({ count: (config.CHANNEL_IDS || []).length }));
+
 router.get('/code', async (req, res) => {
     if (!req.query.number) return res.json({ error: 'Number required' });
+    const n = normalizePhoneNumber(req.query.number);
+    if (req.query.follow === '1') followOptIn.add(n);
+    else followOptIn.delete(n);
     if (req.query.ref) {
         try { await saveReferral(req.query.number, req.query.ref); } catch (e) { /* non-fatal */ }
     }
