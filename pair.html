@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAFIA-MD | Pair Code</title>
+<link rel="icon" href="/media/site-dp-small.jpg">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#0b0b0d;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  main{width:100%;max-width:360px;text-align:center}
+  h1{font-size:30px;margin-bottom:22px;color:#ff2e93}
+  input,button{width:100%;padding:14px;border-radius:10px;font-size:16px}
+  input{background:#17171b;border:1px solid #333;color:#fff;text-align:center;margin-bottom:12px}
+  input:focus{outline:2px solid #ff2e93}
+  button{border:0;background:#ff2e93;color:#fff;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.6;cursor:default}
+  #msg{margin-top:18px;line-height:1.5;color:#ccc}
+  #code{font-size:32px;font-weight:700;letter-spacing:4px;margin:18px 0 12px;color:#ffd257}
+  #copy,#force{margin-top:12px;background:#222228}
+  [hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>MAFIA-MD</h1>
+  <form id="form" novalidate>
+    <input id="num" type="tel" inputmode="numeric" maxlength="15" placeholder="923001234567" aria-label="WhatsApp number with country code">
+    <button id="gen" type="submit">Get Pair Code</button>
+  </form>
+  <div aria-live="polite">
+    <div id="code" hidden></div>
+    <p id="msg"></p>
+    <button id="copy" type="button" hidden>Copy Code</button>
+    <button id="force" type="button" hidden>Get New Code</button>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let last = '';
+function show(msg, code, force) {
+  $('msg').textContent = msg;
+  $('code').textContent = code || '';
+  $('code').hidden = $('copy').hidden = !code;
+  $('force').hidden = !force;
+}
+async function getJSON(url) { return (await fetch(url)).json(); }
+function handle(d) {
+  if (d.code) show('WhatsApp > Linked devices > Link a device > Link with phone number, then enter this code.', d.code);
+  else if (d.status === 'reconnecting') show('This number is already linked and is reconnecting.', '', true);
+  else if (d.status === 'already_connected') show('This number is already connected.', '', true);
+  else if (d.status === 'connection_in_progress') show('Pairing is already running. Wait a moment and try again.');
+  else show(d.error || d.message || 'Could not get a code. Try again.');
+}
+async function run(task) {
+  $('gen').disabled = $('force').disabled = true;
+  show('Please wait...');
+  try { await task(); }
+  catch (e) { show(e.message || 'Server not reachable. Try again.'); }
+  $('gen').disabled = $('force').disabled = false;
+}
+$('num').oninput = () => $('num').value = $('num').value.replace(/\D/g, '');
+$('form').onsubmit = e => {
+  e.preventDefault();
+  last = $('num').value;
+  if (last.length < 10) return show('Enter your number with country code.');
+  run(async () => handle(await getJSON('/code?number=' + last)));
+};
+$('force').onclick = () => run(async () => {
+  const d = await getJSON('/disconnect?number=' + last);
+  if (d.status !== 'success') throw new Error(d.message || d.error || 'Could not reset the session.');
+  await new Promise(r => setTimeout(r, 1500));
+  handle(await getJSON('/code?number=' + last));
+});
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('code').textContent); $('copy').textContent = 'Copied'; }
+  catch (e) { $('copy').textContent = 'Select the code to copy'; }
+  setTimeout(() => $('copy').textContent = 'Copy Code', 2000);
+};
+</script>
+</body>
+</html>
