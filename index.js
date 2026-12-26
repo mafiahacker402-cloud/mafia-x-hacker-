@@ -12,6 +12,9 @@ process.on('unhandledRejection', (reason) => {
 // require('yt-search') ab safe wrapper ko milega (retry + yt-dlp fallback).
 try { require('./lib/safe-yts').install(); } catch (e) { console.error('[safe-yts] install failed:', e.message); }
 
+// Band / limit wali APIs ke liye free fallback
+require('./lib/free-apis').install();
+
 const express = require('express');
 const app = express();
 const port = process.env.PORT || 8000;

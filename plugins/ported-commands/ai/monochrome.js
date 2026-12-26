@@ -18,9 +18,9 @@ module.exports = {
       await react('⏳');
       const prompt = args.join(' ');
       const style = 'monochrome';
-      const baseUrl = config.apis?.hidemeText2Img?.baseUrl || 'https://text2img.hideme.eu.org';
-      const apiUrl = `${baseUrl}/image?prompt=${encodeURIComponent(prompt)}&model=flux&style=${style}`;
-      const response = await axios({ method: 'get', url: apiUrl, responseType: 'arraybuffer' });
+      const look = `${prompt}, ${style.replace(/_/g, ' ')} style`;
+      const apiUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(look)}?width=1024&height=1024&nologo=true`;
+      const response = await axios({ method: 'get', url: apiUrl, responseType: 'arraybuffer', timeout: 90000 });
       const imageBuffer = Buffer.from(response.data);
       const tempFile = path.join(tmpdir(), `${config.BOT_NAME}_ai_${Date.now()}.png`);
       await writeFile(tempFile, imageBuffer);
