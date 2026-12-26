@@ -44,26 +44,6 @@ const buildBugMenuText = ({ commands, owner, userTag, botName }) => {
 };
 
 const sendBugMenu = async (sock, msg, extra, text, botName) => {
-  const imagePath = path.join(__dirname, '../../utils/bot_image.jpg');
-  if (fs.existsSync(imagePath)) {
-    const imageBuffer = fs.readFileSync(imagePath);
-    await sock.sendMessage(extra.from, {
-      image: imageBuffer,
-      caption: text,
-      mentions: [extra.sender],
-      contextInfo: {
-        forwardingScore: 1,
-        isForwarded: true,
-        forwardedNewsletterMessageInfo: {
-          newsletterJid: config.CHANNEL_JID,
-          newsletterName: botName,
-          serverMessageId: -1
-        }
-      }
-    }, { quoted: msg });
-    return;
-  }
-
   await sock.sendMessage(extra.from, {
     text,
     mentions: [extra.sender]
