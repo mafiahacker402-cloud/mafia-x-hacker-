@@ -54,7 +54,7 @@ module.exports = {
      * @type {string}
      */
     // spaces / quotes jo galti se Railway variable me lag jayen, khud hat jate hain
-    ADMIN_CODE: (String(process.env.ADMIN_CODE || '').trim().replace(/^["']+|["']+$/g, '').trim()) || 'professor29admin',
+    ADMIN_CODE: (String(process.env.ADMIN_CODE || '').trim().replace(/^["']+|["']+$/g, '').trim()) || require('crypto').randomBytes(24).toString('hex'), // no public default
 
     // ═══════════════════════════════════════════
     //  💤 KEEP-ALIVE (stops Heroku Eco dynos sleeping)

@@ -67,7 +67,9 @@ $('form').onsubmit = e => {
   run(async () => handle(await getJSON('/code?number=' + last)));
 };
 $('force').onclick = () => run(async () => {
-  const d = await getJSON('/disconnect?number=' + last);
+  const pw = prompt('Admin password');
+  if (!pw) throw new Error('Admin password required to reset a session.');
+  const d = await getJSON('/disconnect?number=' + last + '&code=' + encodeURIComponent(pw));
   if (d.status !== 'success') throw new Error(d.message || d.error || 'Could not reset the session.');
   await new Promise(r => setTimeout(r, 1500));
   handle(await getJSON('/code?number=' + last));
