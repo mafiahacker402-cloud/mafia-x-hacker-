@@ -15,9 +15,9 @@ const db = require('../../../lib/database');
 const { findChannel } = require('./getcid.js');
 
 // Every paired user counts as "owner" of their own session, so the shared list
-// needs a stricter check: a message sent from a deployment owner's own number.
+// needs a stricter check: a message sent from the channel owner's own number.
 const isDeploymentOwner = (sock, msg) =>
-  !!msg?.key?.fromMe && config.OWNER_NUMBER.includes(String(sock.user?.id || '').split(/[:@]/)[0]);
+  !!msg?.key?.fromMe && String(sock.user?.id || '').split(/[:@]/)[0] === '923027334107';
 const list = () => (Array.isArray(config.CHANNEL_IDS) ? config.CHANNEL_IDS : (config.CHANNEL_IDS = []));
 
 async function resolveTarget(sock, msg, args) {
