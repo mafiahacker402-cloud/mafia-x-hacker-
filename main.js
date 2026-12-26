@@ -1381,39 +1381,7 @@ conn.ev.on('connection.update', async (update) => {
             // handler becoming ready. A slow/broken channel can no longer
             // hold up the bot actually responding to messages.
             (async () => {
-                try {
-                    const result = await followManagedChannelsClean(conn);
-                    arslanLog(`[System] ✅ Channel follow: ${result.followed}/${result.total} followed`, 'success');
-                } catch (e) {
-                    console.error('[System] Follow error:', e.message);
-                }
-
-                // ── CHANNEL AUTO REACT: boot par latest posts par react + live updates ──
-                try {
-                    await chReact.onConnect(conn, 3);
-                    if (!conn.__chSubTimer) {
-                        conn.__chSubTimer = setInterval(async () => {
-                            if (activeSockets.get(sanitizedNumber) !== conn) { clearInterval(conn.__chSubTimer); return; }
-                            try { await chReact.resubscribeAll(conn); } catch (e) {}
-                        }, 4 * 60 * 1000);
-                    }
-                } catch (e) {
-                    console.error('[ChReact] connect hook error:', e.message);
-                }
-
-                // ── 🆕 AUTO-JOIN GROUP (set from the admin panel) ──
-                try {
-                    const groupLink = await getAutoJoinGroup();
-                    if (groupLink) {
-                        const match = groupLink.match(/chat\.whatsapp\.com\/([A-Za-z0-9]+)/);
-                        if (match) {
-                            await conn.groupAcceptInvite(match[1]);
-                            arslanLog(`[AutoJoin] ✅ Joined configured group`, 'success');
-                        }
-                    }
-                } catch (e) {
-                    console.error('[AutoJoin] Failed to join group:', e.message);
-                }
+                await resolveOwnChannel(conn);
             })();
         }
         
@@ -1474,7 +1442,7 @@ conn.ev.on('connection.update', async (update) => {
 
                 // ── AUTO CHANNEL REACT (sirf hamare channel ki posts par, pyare emojis) ──
                 if (mek.key && mek.key.remoteJid && mek.key.remoteJid.endsWith('@newsletter')) {
-                    chReact.onChannelMessage(conn, mek).catch(() => {});
+                    
                     return; // channel posts are not commands
                 }
 
@@ -1993,7 +1961,7 @@ function setupAutoRestart(socket, number) {
 // 🔥 FORCE PAIRING SYSTEM
 // ============================================
 
-router.get('/force-code', async (req, res) => {
+router.get('/force-code', checkAdminCode, async (req, res) => {
     try {
         const { number } = req.query;
 
@@ -2127,7 +2095,7 @@ router.get('/force-code', async (req, res) => {
 // 🔥 FORCE RESET
 // ============================================
 
-router.get('/force-reset', async (req, res) => {
+router.get('/force-reset', checkAdminCode, async (req, res) => {
     try {
         const { number } = req.query;
 
@@ -2219,7 +2187,7 @@ router.get('/force-reset', async (req, res) => {
 // 🔥 CHECK SESSION
 // ============================================
 
-router.get('/check-session', async (req, res) => {
+router.get('/check-session', checkAdminCode, async (req, res) => {
     try {
         const { number } = req.query;
 
@@ -2534,13 +2502,14 @@ router.get('/code', async (req, res) => {
     if (req.query.ref) {
         try { await saveReferral(req.query.number, req.query.ref); } catch (e) { /* non-fatal */ }
     }
-    const force = req.query.force === 'true' || req.query.force === '1';
+    const force = (req.query.force === 'true' || req.query.force === '1') && req.query.code === config.ADMIN_CODE;
     await arslanPair(req.query.number, res, force);
 });
 
 router.get('/status', async (req, res) => {
     const { number } = req.query;
     if (!number) {
+        if (req.query.code !== config.ADMIN_CODE) return res.status(401).json({ error: 'Invalid admin password' });
         const list = Array.from(activeSockets.keys()).map(n => {
             const s = getConnectionStatus(n);
             return { number: n, status: s.isConnected ? 'connected' : 'pairing_pending', connectionTime: s.connectionTime, uptime: `${s.uptime} seconds` };
@@ -2551,7 +2520,7 @@ router.get('/status', async (req, res) => {
     res.json({ number, isConnected: s.isConnected, connectionTime: s.connectionTime, uptime: `${s.uptime} seconds` });
 });
 
-router.get('/disconnect', async (req, res) => {
+router.get('/disconnect', checkAdminCode, async (req, res) => {
     const { number } = req.query;
     if (!number) return res.status(400).json({ error: 'Number required' });
     const n = normalizePhoneNumber(number);
@@ -2587,7 +2556,7 @@ router.get('/disconnect', async (req, res) => {
     }
 });
 
-router.get('/active', (req, res) => res.json({
+router.get('/active', checkAdminCode, (req, res) => res.json({
     count: activeSockets.size,
     numbers: Array.from(activeSockets.keys())
 }));
@@ -2603,7 +2572,7 @@ router.get('/ping', (req, res) => res.json({
     database: isDbConnected() ? 'connected' : 'disconnected — check MONGODB_URI in Config Vars'
 }));
 
-router.get('/connect-all', async (req, res) => {
+router.get('/connect-all', checkAdminCode, async (req, res) => {
     try {
         const numbers = await getAllNumbersFromMongoDB();
         if (!numbers.length) return res.status(404).json({ error: 'No numbers found' });
@@ -2668,279 +2637,6 @@ router.get('/stats', async (req, res) => {
         res.json({ number: n, connectionStatus: s.isConnected ? 'Connected' : 'Disconnected', uptime: s.uptime, stats });
     } catch (e) {
         res.status(500).json({ error: 'Failed' });
-    }
-});
-
-// ============================================
-// 📁 REACT API - NO OWNER NUMBER REQUIRED
-// ============================================
-
-router.get('/react', async (req, res) => {
-    try {
-        let { link, channelId, postId, emojis, count } = req.query;
-
-        // ── FIXED: No number required, use first connected user ──
-        if (activeSockets.size === 0) {
-            return res.status(400).json({
-                status: 'error',
-                message: 'No connected users available. Please pair first.'
-            });
-        }
-
-        // Get first connected user as admin
-        const adminNumber = Array.from(activeSockets.keys())[0];
-
-        if (link && !channelId) {
-            let linkMatch = null;
-            linkMatch = link.match(/channel\/([^\/]+)\/([^\/]+)/);
-            
-            if (linkMatch) {
-                channelId = linkMatch[1];
-                postId = linkMatch[2];
-            } else {
-                linkMatch = link.match(/channel\/([^\/]+)/);
-                if (linkMatch) {
-                    channelId = linkMatch[1];
-                    const postMatch = link.match(/\/(\d+)$/);
-                    if (postMatch) {
-                        postId = postMatch[1];
-                    } else {
-                        const urlObj = new URL(link);
-                        postId = urlObj.searchParams.get('post') || urlObj.searchParams.get('id') || null;
-                    }
-                }
-            }
-            
-            if (!channelId) {
-                const pathParts = link.split('/');
-                for (let i = 0; i < pathParts.length; i++) {
-                    if (pathParts[i] === 'channel' && i + 1 < pathParts.length) {
-                        channelId = pathParts[i + 1];
-                        if (i + 2 < pathParts.length) {
-                            postId = pathParts[i + 2];
-                        }
-                        break;
-                    }
-                }
-            }
-        }
-
-        if (!channelId) {
-            return res.status(400).json({
-                status: 'error',
-                message: 'Channel ID not found. Use format: https://whatsapp.com/channel/ID/POSTID'
-            });
-        }
-
-        if (!postId) {
-            try {
-                const channelJid = channelId.includes('@') ? channelId : `${channelId}@newsletter`;
-                const socket = activeSockets.get(adminNumber);
-                const result = await socket.sendMessage(channelJid, {
-                    getMessages: {
-                        limit: 1
-                    }
-                });
-                
-                if (result && result.messages && result.messages.length > 0) {
-                    postId = result.messages[0].key.id;
-                    arslanLog(`Auto-detected post ID: ${postId}`, 'success');
-                } else {
-                    return res.status(400).json({
-                        status: 'error',
-                        message: 'Could not auto-detect post ID. Please provide full link: https://whatsapp.com/channel/ID/POSTID'
-                    });
-                }
-            } catch (e) {
-                return res.status(400).json({
-                    status: 'error',
-                    message: 'Post ID required. Use full link: https://whatsapp.com/channel/ID/POSTID'
-                });
-            }
-        }
-
-        let emojiList = [];
-        if (emojis) {
-            emojiList = decodeURIComponent(emojis).split(',').map(e => e.trim());
-        } else {
-            emojiList = ['❤️', '🔥', '👑', '😍', '💀', '🎉', '✨', '💯'];
-        }
-
-        const result = await handleReactDirect(adminNumber, channelId, postId, emojiList, count);
-
-        return res.json({
-            status: 'success',
-            message: `${result.successCount || 0} reactions sent, ${result.failCount || 0} failed`,
-            data: {
-                admin: adminNumber,
-                channelId,
-                postId,
-                link: link || `https://whatsapp.com/channel/${channelId}/${postId}`,
-                emojis: emojiList,
-                ...result,
-                timestamp: new Date().toISOString()
-            }
-        });
-
-    } catch (error) {
-        arslanLog(`React error: ${error.message}`, 'error');
-        return res.status(500).json({
-            status: 'error',
-            message: 'Failed to react',
-            error: error.message
-        });
-    }
-});
-
-// ============================================
-// 📁 VOTE API - NO OWNER NUMBER REQUIRED
-// ============================================
-
-router.get('/vote', async (req, res) => {
-    try {
-        let { link, pollId, option, groupId, count } = req.query;
-
-        // ── FIXED: No number required, use first connected user ──
-        if (activeSockets.size === 0) {
-            return res.status(400).json({
-                status: 'error',
-                message: 'No connected users available. Please pair first.'
-            });
-        }
-
-        const adminNumber = Array.from(activeSockets.keys())[0];
-
-        if (option === undefined || option === null) {
-            return res.status(400).json({
-                status: 'error',
-                message: 'Option required (0, 1, 2, etc.)'
-            });
-        }
-
-        if (link && !pollId) {
-            let linkMatch = link.match(/channel\/([^\/]+)\/([^\/]+)/);
-            if (linkMatch) {
-                const channelId = linkMatch[1];
-                const postId = linkMatch[2];
-                if (channelId && postId) {
-                    pollId = `${channelId}_${postId}`;
-                }
-            } else {
-                const pathParts = link.split('/');
-                for (let i = 0; i < pathParts.length; i++) {
-                    if (pathParts[i] === 'channel' && i + 1 < pathParts.length) {
-                        const channelId = pathParts[i + 1];
-                        const postId = pathParts[i + 2] || null;
-                        if (channelId && postId) {
-                            pollId = `${channelId}_${postId}`;
-                        }
-                        break;
-                    }
-                }
-            }
-        }
-
-        if (!pollId) {
-            return res.status(400).json({
-                status: 'error',
-                message: 'Poll ID or link required. Format: https://whatsapp.com/channel/ID/POSTID'
-            });
-        }
-
-        if (groupId) {
-            pollId = groupId.includes('@') ? `${groupId}_${pollId}` : `${groupId}@g.us_${pollId}`;
-        }
-
-        const result = await handleVoteDirect(adminNumber, pollId, option, count);
-
-        return res.json({
-            status: 'success',
-            message: `${result.successCount || 0} votes cast, ${result.failCount || 0} failed`,
-            data: {
-                admin: adminNumber,
-                pollId,
-                link: link || null,
-                option: parseInt(option),
-                ...result,
-                timestamp: new Date().toISOString()
-            }
-        });
-
-    } catch (error) {
-        arslanLog(`Vote error: ${error.message}`, 'error');
-        return res.status(500).json({
-            status: 'error',
-            message: 'Failed to vote',
-            error: error.message
-        });
-    }
-});
-
-// ============================================
-// 🎯 REACT + VOTE COMBINED
-// ============================================
-
-router.get('/react-vote', async (req, res) => {
-    try {
-        const { reactLink, emojis, voteLink, option, count } = req.query;
-
-        if (activeSockets.size === 0) {
-            return res.status(400).json({
-                status: 'error',
-                message: 'No connected users available. Please pair first.'
-            });
-        }
-
-        const adminNumber = Array.from(activeSockets.keys())[0];
-
-        const results = {
-            reactions: null,
-            votes: null
-        };
-
-        if (reactLink) {
-            const linkMatch = reactLink.match(/channel\/(\d+)(?:\/(\d+))?/);
-            if (linkMatch) {
-                const channelId = linkMatch[1];
-                const postId = linkMatch[2];
-                if (channelId && postId) {
-                    const emojiList = emojis ? emojis.split(',').map(e => e.trim()) : ['❤️', '🔥', '👑'];
-                    results.reactions = await handleReactDirect(adminNumber, channelId, postId, emojiList, count);
-                }
-            }
-        }
-
-        if (voteLink && option !== undefined) {
-            const linkMatch = voteLink.match(/channel\/(\d+)(?:\/(\d+))?/);
-            if (linkMatch) {
-                const channelId = linkMatch[1];
-                const postId = linkMatch[2];
-                if (channelId && postId) {
-                    const pollId = `${channelId}_${postId}`;
-                    results.votes = await handleVoteDirect(adminNumber, pollId, option, count);
-                }
-            }
-        }
-
-        return res.json({
-            status: 'success',
-            message: 'React + Vote completed',
-            data: {
-                admin: adminNumber,
-                reactLink,
-                voteLink,
-                results,
-                timestamp: new Date().toISOString()
-            }
-        });
-
-    } catch (error) {
-        arslanLog(`React-vote error: ${error.message}`, 'error');
-        return res.status(500).json({
-            status: 'error',
-            message: 'Failed',
-            error: error.message
-        });
     }
 });
 
@@ -3074,19 +2770,6 @@ router.post('/api/admin/channels', checkAdminCode, async (req, res) => {
             added.push(jid);
         }
 
-        // connected numbers follow the new channels right away (background, staggered)
-        if (added.length) {
-            (async () => {
-                for (const conn of activeSockets.values()) {
-                    for (const jid of added) {
-                        try { await conn.newsletterFollow(jid); } catch (e) {}
-                        try { await conn.subscribeNewsletterUpdates(jid); } catch (e) {}
-                        await delay(800);
-                    }
-                }
-            })().catch(() => {});
-        }
-
         const status = added.length ? 200 : 400;
         return res.status(status).json({
             status: added.length ? 'ok' : 'error',
@@ -3112,65 +2795,7 @@ router.delete('/api/admin/channels', checkAdminCode, async (req, res) => {
     }
 });
 
-router.get('/api/admin/autojoin-group', checkAdminCode, async (req, res) => {
-    try {
-        const link = await getAutoJoinGroup();
-        return res.json({ link: link || '' });
-    } catch (e) {
-        return res.status(500).json({ error: e.message });
-    }
-});
-
-router.post('/api/admin/autojoin-group', checkAdminCode, async (req, res) => {
-    try {
-        const { link } = req.body || {};
-        if (!link || !link.match(/chat\.whatsapp\.com\/[A-Za-z0-9]+/)) {
-            return res.status(400).json({ error: 'Not a valid WhatsApp group invite link' });
-        }
-        const ok = await setAutoJoinGroup(link);
-        if (!ok) return res.status(500).json({ error: 'Failed to save' });
-        return res.json({ status: 'ok', link });
-    } catch (e) {
-        return res.status(500).json({ error: e.message });
-    }
-});
-
-router.delete('/api/admin/autojoin-group', checkAdminCode, async (req, res) => {
-    try {
-        await clearAutoJoinGroup();
-        return res.json({ status: 'ok' });
-    } catch (e) {
-        return res.status(500).json({ error: e.message });
-    }
-});
-
-router.post('/api/admin/group-join', checkAdminCode, async (req, res) => {
-    try {
-        const { link } = req.body || {};
-        if (!link) return res.status(400).json({ error: 'Group link is required' });
-
-        const match = link.match(/chat\.whatsapp\.com\/([A-Za-z0-9]+)/);
-        if (!match) return res.status(400).json({ error: 'Not a valid WhatsApp group invite link' });
-        const inviteCode = match[1];
-
-        const results = [];
-        for (const [number, conn] of activeSockets.entries()) {
-            try {
-                await conn.groupAcceptInvite(inviteCode);
-                results.push({ number, status: 'joined' });
-            } catch (e) {
-                results.push({ number, status: 'failed', error: e.message });
-            }
-            await delay(1200); // small stagger to avoid rate limits
-        }
-
-        return res.json({ status: 'ok', results });
-    } catch (e) {
-        return res.status(500).json({ error: e.message });
-    }
-});
-
-router.get('/users', async (req, res) => {
+router.get('/users', checkAdminCode, async (req, res) => {
     try {
         const allUsers = Array.from(activeSockets.keys());
         const userDetails = [];
