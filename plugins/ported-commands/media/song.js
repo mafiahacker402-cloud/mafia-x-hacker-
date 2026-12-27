@@ -1,9 +1,10 @@
 /**
  * Song Downloader - .song / .play / .music / .yta
- * Uses plugins/utils/ytdl.js (many providers + ytdl-core fallback).
+ * Uses plugins/utils/ytdl.js, with SoundCloud as backup when YouTube blocks the server.
  */
 const yts = require('yt-search');
 const { downloadYoutube } = require('../../utils/ytdl');
+const { downloadSoundcloud } = require('../../utils/soundcloud');
 const { toAudio } = require('../../utils/converter');
 
 module.exports = {
@@ -45,7 +46,20 @@ module.exports = {
         await sock.sendMessage(chatId, { text: `⏳ Downloading *${title || 'your song'}*...` }, { quoted: msg });
       }
 
-      const res = await downloadYoutube(videoUrl, 'audio');
+      let res;
+      try {
+        res = await downloadYoutube(videoUrl, 'audio');
+      } catch (ytError) {
+        // YouTube link diya ho to us video ka naam nikal kar SoundCloud par dhoondo
+        let query = text;
+        if (/youtube\.com|youtu\.be/i.test(text)) {
+          const id = (text.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/) || [])[1];
+          query = id ? (await yts({ videoId: id }).catch(() => null))?.title : '';
+        }
+        if (!query) throw ytError;
+        res = await downloadSoundcloud(query);
+        title = res.title;
+      }
       const finalTitle = res.title || title || 'song';
 
       let audioBuffer = res.buffer;
