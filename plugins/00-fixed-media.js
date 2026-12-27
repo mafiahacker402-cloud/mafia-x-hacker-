@@ -40,7 +40,7 @@ async function images(q, send, reply, extra) {
     if (!sent) await reply('❌ Koi picture nahi mili.');
 }
 add('img', ['image', 'gimage'], 'download', '.img <naam>', (q, send, reply) => images(q, send, reply));
-add('wallpapers', ['wallpaper'], 'download', '.wallpapers <naam>', (q, send, reply) => images(q, send, reply, { aspect_ratio: 'wide', size: 'large' }));
+add('wallpapers', ['wallpaper'], 'download', '.wallpapers <naam>', (q, send, reply) => images(q, send, reply, { aspect_ratio: 'wide' }));
 
 add('gdrive', [], 'download', '.gdrive <Google Drive link>', async (q, send, reply) => {
     const id = (q.match(/(?:\/d\/|[?&]id=)([\w-]{15,})/) || [])[1];
