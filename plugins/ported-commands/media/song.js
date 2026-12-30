@@ -57,7 +57,10 @@ module.exports = {
           query = id ? (await yts({ videoId: id }).catch(() => null))?.title : '';
         }
         if (!query) throw ytError;
-        res = await downloadSoundcloud(query);
+        // Pehle YouTube ka sahi naam (user ki spelling se SoundCloud par aksar 0 result aate hain)
+        const clean = String(title || '').split('|')[0].replace(/[([].*?[)\]]/g, '').trim();
+        if (clean && clean !== query) res = await downloadSoundcloud(clean).catch(() => null);
+        if (!res) res = await downloadSoundcloud(query);
         title = res.title;
       }
       const finalTitle = res.title || title || 'song';
