@@ -20,7 +20,7 @@ cmd({
     const sub = (args[0] || '').toLowerCase();
 
     if (sub === 'on' || sub === 'off') {
-        ch.setEnabled(sub === 'on');
+        ch.setEnabled(conn, sub === 'on');
         if (sub === 'on') ch.onConnect(conn, 3).catch(() => {});
         return reply(`✅ Channel auto-react *${sub.toUpperCase()}* ho gaya.`);
     }
@@ -46,7 +46,7 @@ cmd({
     const jid = await ch.resolveChannelJid(conn);
     return reply(
         `📊 *Channel Auto-React*\n\n` +
-        `• Status: ${ch.isEnabled() ? '🟢 ON' : '🔴 OFF'}\n` +
+        `• Status: ${ch.isEnabled(conn) ? '🟢 ON' : '🔴 OFF'}\n` +
         `• Channel: ${jid ? '✅ connected' : '❌ resolve nahi hua'}\n` +
         `• API key: ${ch.getApiKey() ? '✅ set' : '❌ set nahi'}\n` +
         `• Emojis: ${ch.CUTE_EMOJIS.join(' ')}\n\n` +
