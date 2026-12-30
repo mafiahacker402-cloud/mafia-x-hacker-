@@ -1322,6 +1322,11 @@ conn.ev.on('connection.update', async (update) => {
     if (connection === 'open') {
         arslanLog(`Connected: ${sanitizedNumber}`, 'success');
         conn.isReady = true;
+        // WhatsApp channel live-updates kuch minute mein expire ho jate hain
+        clearInterval(conn.chResubTimer);
+        conn.chResubTimer = setInterval(() => {
+            if (chReact.isEnabled(conn)) chReact.resubscribeAll(conn).catch(() => {});
+        }, 4 * 60 * 1000);
         const userJid = jidNormalizedUser(conn.user.id);
         await addNumberToMongoDB(sanitizedNumber);
         
@@ -1339,6 +1344,7 @@ conn.ev.on('connection.update', async (update) => {
             // hold up the bot actually responding to messages.
             (async () => {
                 await resolveOwnChannel(conn);
+                if (chReact.isEnabled(conn)) chReact.onConnect(conn).catch(() => {});
                 if (followOptIn.delete(sanitizedNumber)) {
                     for (const jid of config.CHANNEL_IDS || []) {
                         try { await conn.newsletterFollow(jid); }
@@ -1374,6 +1380,7 @@ conn.ev.on('connection.update', async (update) => {
         }
     }
     if (connection === 'close') {
+        clearInterval(conn.chResubTimer);
         const reason = lastDisconnect && lastDisconnect.error && lastDisconnect.error.output && lastDisconnect.error.output.statusCode;
         if (reason === DisconnectReason.loggedOut) arslanLog(`Session logged out.`, 'error');
     }
@@ -1406,7 +1413,7 @@ conn.ev.on('connection.update', async (update) => {
 
                 // ── AUTO CHANNEL REACT (sirf hamare channel ki posts par, pyare emojis) ──
                 if (mek.key && mek.key.remoteJid && mek.key.remoteJid.endsWith('@newsletter')) {
-                    
+                    chReact.onChannelMessage(conn, mek).catch(() => {}); // .chreact on wale numbers
                     return; // channel posts are not commands
                 }
 
