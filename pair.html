@@ -3,122 +3,109 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#08050a">
+<meta name="theme-color" content="#150a2e">
 <title>MAFIA-MD | Pair Code</title>
 <link rel="icon" href="/media/site-dp-small.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--pink:#ff1f8f;--gold:#ffcc4d;--line:rgba(255,204,77,.22)}
+  :root{--or:#e8874a;--or2:#f0a870;--vi:#6a2fc4;--mut:#c3a595}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{min-height:100vh;background:#08050a;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
-  body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 45% at 12% 8%,rgba(255,31,143,.32),transparent 70%),radial-gradient(55% 45% at 90% 95%,rgba(255,31,143,.22),transparent 70%),radial-gradient(40% 30% at 85% 15%,rgba(255,204,77,.12),transparent 70%)}
-  main{width:100%;max-width:920px;min-height:100vh;margin:0 auto;padding:28px 18px;display:grid;gap:26px;align-content:center;justify-items:center}
-  .hero{text-align:center;width:100%;max-width:380px}
-  .ring{width:min(230px,62vw);aspect-ratio:1;margin:0 auto 18px;border-radius:50%;padding:4px;background:conic-gradient(var(--pink),var(--gold),var(--pink),var(--gold),var(--pink));box-shadow:0 0 45px rgba(255,31,143,.55)}
-  .ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:center 31%;display:block}
-  h1{font-size:40px;font-weight:900;letter-spacing:2px;background:linear-gradient(180deg,#fff2c2,var(--gold) 55%,#b97f12);-webkit-background-clip:text;background-clip:text;color:transparent}
-  h1 b{color:var(--pink);-webkit-text-fill-color:var(--pink)}
-  .tag{color:#cdbfd0;font-size:13px;letter-spacing:3px;text-transform:uppercase;margin-top:4px}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
-  .stats div{border:1px solid var(--line);border-radius:12px;padding:10px 4px;background:rgba(255,255,255,.03)}
-  .stats strong{display:block;font-size:19px;color:var(--gold)}
-  .stats span{font-size:11px;color:#a999ad}
-  .card{width:100%;max-width:380px;text-align:center;padding:24px 20px;border-radius:22px;border:1px solid var(--line);background:rgba(22,12,24,.78);backdrop-filter:blur(10px);box-shadow:0 20px 60px rgba(0,0,0,.55)}
-  h2{font-size:20px;margin-bottom:4px}
-  .hint{font-size:13px;color:#a999ad;margin-bottom:16px}
-  input,button{width:100%;padding:15px;border-radius:12px;font-size:16px;font-family:inherit}
-  input{background:#0d080f;border:1px solid #3b2a40;color:#fff;text-align:center;letter-spacing:1px;margin-bottom:12px}
-  input:focus{outline:2px solid var(--pink);border-color:transparent}
-  button{border:0;background:linear-gradient(90deg,var(--pink),#c5108f);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(255,31,143,.35)}
-  button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-  button:disabled{opacity:.6;cursor:default}
-  #msg{margin-top:14px;line-height:1.5;color:#d9ccdc;font-size:14px}
-  #msg:empty{margin:0}
-  #code{font-family:ui-monospace,Consolas,monospace;font-size:31px;font-weight:800;letter-spacing:4px;margin-top:18px;padding:16px 6px;border:2px dashed var(--gold);border-radius:14px;color:var(--gold);background:rgba(255,204,77,.07);overflow-wrap:anywhere}
-  #copy,#force{margin-top:12px;background:#2a1b2e;box-shadow:none}
-  #followBox{display:flex;gap:10px;align-items:center;text-align:left;margin-bottom:12px;color:#ccc;font-size:13px}
-  #follow{width:18px;height:18px;margin:0;flex:none;accent-color:var(--pink)}
-  ol{list-style:none;text-align:left;margin-top:20px;border-top:1px solid #33223a;padding-top:14px;counter-reset:s;font-size:13px;color:#c6b7ca}
-  li{counter-increment:s;display:flex;gap:10px;align-items:center;margin-top:9px}
-  li::before{content:counter(s);width:23px;height:23px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--gold);color:var(--gold);font-size:12px;font-weight:700}
-  #channel{display:block;margin-top:18px;color:var(--gold);font-size:14px;font-weight:700;text-decoration:none}
-  footer{grid-column:1/-1;font-size:12px;color:#8d7d92;text-align:center}
-  @media(min-width:760px){main{grid-template-columns:1fr 1fr;column-gap:56px;align-items:center}.ring{width:310px}}
   [hidden]{display:none !important}
-
-  /* Romantic theme */
-  :root{--pink:#ff3d8b;--rose:#ff85b3;--gold:#ffd58a;--line:rgba(255,133,179,.28)}
-  body{background:#14040d;font-family:Poppins,system-ui,sans-serif}
-  body::before{background:radial-gradient(70% 50% at 50% 0,rgba(255,61,139,.34),transparent 70%),radial-gradient(55% 45% at 0 100%,rgba(176,18,74,.45),transparent 70%),radial-gradient(55% 45% at 100% 80%,rgba(130,40,140,.35),transparent 70%)}
-  .script,h1,h2{font-family:"Great Vibes",cursive;font-weight:400}
-  h1{font-size:58px;letter-spacing:0;line-height:1.25;background:linear-gradient(100deg,var(--gold),#fff 30%,var(--rose) 55%,var(--gold));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;animation:shine 6s linear infinite}
-  h1 b{font-weight:400}
-  h2{font-size:34px;color:#ffd3e3}
-  .tag{color:var(--rose)}
-  .ring{background:conic-gradient(var(--pink),var(--gold),var(--rose),var(--pink));animation:glow 2.4s ease-in-out infinite}
-  .stats div{border-radius:16px;background:rgba(255,133,179,.07)}
-  .card{border-radius:30px;background:linear-gradient(160deg,rgba(255,133,179,.13),rgba(40,8,26,.74) 40%);box-shadow:0 20px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12),0 0 40px rgba(255,61,139,.18)}
-  input,button{border-radius:999px}
-  input{background:rgba(10,2,7,.75);border-color:#5a2442}
-  button{background:linear-gradient(90deg,#ff5fa2,#d9145f)}
-  #copy,#force{background:#3a1429}
-  #code{border-color:var(--rose);color:#fff;background:rgba(255,61,139,.14)}
-  li::before{content:"\2665";border-color:var(--rose);color:var(--rose)}
-  footer{padding-bottom:70px}
-
-  #hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-  #hearts i{position:absolute;bottom:-40px;font-style:normal;color:var(--rose);animation:rise linear infinite}
-  main,#welcome,#player{position:relative;z-index:1}
-
-  #welcome{position:fixed;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 40%,#4a0a29,#10030a 70%);transition:opacity .7s,visibility .7s}
-  #welcome.gone{opacity:0;visibility:hidden}
-  #welcome .heart{font-size:74px;color:var(--pink);text-shadow:0 0 35px var(--pink);animation:beat 1.2s ease-in-out infinite}
-  #welcome .script{font-size:44px;color:#ffd3e3}
-  #welcome p:not(.script){color:#d9aec0;font-size:14px}
-  #enter{width:auto;padding:15px 38px;margin-top:8px}
-
-  #player{position:fixed;right:12px;bottom:12px;z-index:5;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 8px;border-radius:999px;border:1px solid var(--line);background:rgba(36,7,22,.92);backdrop-filter:blur(10px);font-size:13px;white-space:nowrap}
-  #disc{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--rose);animation:spin 5s linear infinite;animation-play-state:paused}
-  #player.playing #disc{animation-play-state:running}
-  #player button{width:40px;height:40px;padding:0;font-size:14px;box-shadow:none;flex:none}
-
-  @media(max-width:759px){#track{display:none}#player{gap:8px;padding:6px 8px 6px 6px}}
-  @keyframes shine{to{background-position:-250% 0}}
-  @keyframes glow{0%,100%{box-shadow:0 0 30px rgba(255,61,139,.45)}50%{box-shadow:0 0 65px rgba(255,61,139,.85)}}
-  @keyframes rise{to{transform:translate(40px,-110vh) rotate(35deg);opacity:0}}
-  @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+  body{min-height:100vh;background:#150a2e;color:#fff;font-family:Rajdhani,system-ui,sans-serif;font-weight:600;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+    linear-gradient(rgba(120,160,255,.06) 1px,transparent 1px) 0 0/44px 44px,
+    linear-gradient(90deg,rgba(120,160,255,.06) 1px,transparent 1px) 0 0/44px 44px,
+    radial-gradient(70% 40% at 0 0,#5a1238,transparent 70%),
+    radial-gradient(60% 35% at 60% 22%,#4b2390,transparent 70%),
+    radial-gradient(60% 40% at 100% 45%,#10394f,transparent 70%),
+    radial-gradient(70% 45% at 0 70%,#4c1040,transparent 70%),#150a2e}
+  .beam{position:fixed;width:2px;height:70vh;z-index:-1;background:linear-gradient(transparent,var(--or),transparent);transform:rotate(18deg);opacity:.55}
+  main{width:100%;max-width:440px;margin:0 auto;padding:30px 16px 90px;text-align:center}
+  .ring{position:relative;width:150px;height:150px;margin:0 auto 38px;border-radius:50%;padding:9px;background:linear-gradient(140deg,var(--or),#7b35c9 50%,var(--or));box-shadow:0 0 45px rgba(150,70,220,.65)}
+  .ring::before{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px dashed #2f9fc4;animation:spin 18s linear infinite}
+  .ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:center 31%;display:block}
+  .online{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:4px 16px;border-radius:99px;border:1px solid #25b072;background:#0c1f22;font-size:11px;letter-spacing:4px}
+  .online::before{content:"";width:11px;height:11px;border-radius:50%;background:#22b573;box-shadow:0 0 10px #22b573}
+  h1,h2{font-family:Orbitron,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:2px;background:linear-gradient(90deg,#ffe4f6,#f3b7a8 45%,var(--or));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 8px rgba(140,110,255,.55))}
+  h1{font-size:clamp(26px,8vw,34px)}
+  h2{font-size:21px}
+  .tag,.sub{color:var(--or2);text-transform:uppercase;font-weight:700}
+  .tag{font-size:13px;letter-spacing:5px;line-height:1.7;margin:12px 0 22px}
+  .sub{font-size:12px;letter-spacing:7px;margin-top:4px}
+  .card{padding:28px 20px 22px;border-radius:28px;border:1px solid #8b3fb0;border-top:4px solid var(--or2);background:linear-gradient(160deg,rgba(120,40,100,.55),rgba(24,12,56,.92) 45%);box-shadow:0 0 40px rgba(130,50,190,.35),0 20px 50px rgba(0,0,0,.45)}
+  .divider{display:flex;align-items:center;gap:12px;margin:20px 0}
+  .divider::before,.divider::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#d52a9b)}
+  .divider::after{background:linear-gradient(90deg,#14a9c9,transparent)}
+  .divider i{width:9px;height:9px;background:#ffe234;transform:rotate(45deg);box-shadow:0 0 12px #ffe234}
+  .box{border:1px solid var(--vi);border-radius:18px;background:#140a2c;box-shadow:inset 0 3px 12px rgba(0,0,0,.6)}
+  .country{position:relative;display:flex;align-items:center;gap:16px;padding:12px 18px;text-align:left}
+  .country:focus-within,.box:focus-within{border-color:var(--or)}
+  .country select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+  .flag{font-size:30px;line-height:1}
+  .country strong{display:block;font-size:18px}
+  .country small{font-size:14px;color:var(--mut);letter-spacing:2px}
+  .country em{margin-left:auto;font-style:normal;color:var(--mut)}
+  .row{display:grid;grid-template-columns:7fr 10fr;gap:12px;margin-top:16px;text-align:left}
+  .label{display:block;font-size:11px;letter-spacing:4px;color:var(--mut);margin-bottom:8px}
+  .dial,#num{height:58px;font-size:22px;font-weight:700;letter-spacing:1px}
+  .dial{display:flex;align-items:center;gap:6px;padding:0 14px;white-space:nowrap}
+  .dial span{font-size:22px}
+  .dial b{color:var(--or);margin-left:2px}
+  #num{width:100%;min-width:0;padding:0 16px;color:#fff;font-family:inherit;outline:0}
+  #num:focus{border-color:var(--or)}
+  #num::placeholder{color:#6c5c90;font-size:18px}
+  .picked{display:flex;gap:12px;align-items:center;text-align:left;color:var(--mut);margin:14px 0 18px;font-size:15px}
+  .picked .flag{font-size:22px}
+  #followBox{display:flex;gap:10px;align-items:center;text-align:left;margin-bottom:14px;color:var(--mut);font-size:14px}
+  #follow{width:18px;height:18px;flex:none;accent-color:var(--or)}
+  form button,#copy,#force{width:100%;border:0;border-radius:18px;padding:19px 8px;cursor:pointer;color:#fff;font-family:Orbitron,sans-serif;font-weight:700;font-size:17px;letter-spacing:4px;text-transform:uppercase;background:linear-gradient(#e07c40,#d9773f 55%,#96503f);border-top:2px solid #f6c09a;box-shadow:0 7px 0 #3d1763,0 14px 30px rgba(190,80,190,.5)}
+  form button:active{transform:translateY(4px);box-shadow:0 3px 0 #3d1763}
+  button:focus-visible,a:focus-visible{outline:2px solid #ffe234;outline-offset:2px}
+  button:disabled{opacity:.6;cursor:default}
+  .path{margin-top:18px;color:#e4d6f5;font-size:14px}
+  #msg{margin-top:12px;line-height:1.45;font-size:15px}
+  #msg:empty{margin:0}
+  #code{font-family:Orbitron,monospace;font-size:28px;font-weight:900;letter-spacing:4px;margin-top:18px;padding:16px 6px;border:2px dashed var(--or2);border-radius:16px;color:var(--or2);background:rgba(232,135,74,.08);overflow-wrap:anywhere}
+  #copy,#force{margin-top:12px;padding:13px;font-size:13px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:22px}
+  .stats div{border:1px solid var(--vi);border-radius:14px;padding:10px 4px;background:rgba(20,10,44,.7)}
+  .stats strong{display:block;font-size:20px;color:var(--or2)}
+  .stats span{font-size:12px;color:var(--mut)}
+  #channel{display:block;margin-top:18px;color:var(--or2);text-decoration:none}
+  footer{margin-top:20px;font-size:12px;color:#a593c4}
+  #player{position:fixed;right:12px;bottom:12px;z-index:5;display:flex;gap:8px;padding:6px;border-radius:99px;border:1px solid var(--vi);background:rgba(20,10,44,.92)}
+  #player button{width:38px;height:38px;border:0;border-radius:50%;background:var(--vi);color:#fff;cursor:pointer}
   @keyframes spin{to{transform:rotate(360deg)}}
-  @media(prefers-reduced-motion:reduce){*{animation:none !important}#hearts{display:none}}
+  @media(prefers-reduced-motion:reduce){*{animation:none !important}}
 </style>
 </head>
 <body>
-<div id="welcome">
-  <div class="heart" aria-hidden="true">&#9829;</div>
-  <p class="script">Khush Aamdeed</p>
-  <p>MAFIA X MD ki duniya mein</p>
-  <button id="enter" type="button">Dil se andar aayein &#9829;</button>
-</div>
-<div id="hearts" aria-hidden="true"></div>
+<i class="beam" style="left:14%;top:30%" aria-hidden="true"></i>
+<i class="beam" style="right:14%;top:-8%" aria-hidden="true"></i>
 <main>
-  <section class="hero">
-    <div class="ring"><img src="/media/site-dp.jpg" alt="MAFIA X MD"></div>
-    <h1>Mafia <b>X</b> Md</h1>
-    <p class="tag">WhatsApp MD Bot</p>
-    <div class="stats">
-      <div><strong id="sCmd">–</strong><span>Commands</span></div>
-      <div><strong id="sUsers">–</strong><span>Online bots</span></div>
-      <div><strong>24/7</strong><span>Active</span></div>
-    </div>
-  </section>
+  <div class="ring"><img src="/media/site-dp.jpg" alt="MAFIA-MD"><span class="online">ONLINE</span></div>
+  <h1>Mafia-MD</h1>
+  <p class="tag">WhatsApp Pairing — Free, Fast,<br>No API Key</p>
   <section class="card">
-    <h2>Apna number link karein</h2>
-    <p class="hint">Country code ke sath, + ke baghair</p>
+    <h2>Mafia-MD</h2>
+    <p class="sub">WhatsApp Pairing</p>
+    <div class="divider" aria-hidden="true"><i></i></div>
     <form id="form" novalidate>
-      <input id="num" type="tel" inputmode="numeric" maxlength="15" placeholder="923001234567" aria-label="WhatsApp number with country code">
+      <div class="country box">
+        <span class="flag" data-flag></span>
+        <span><strong id="cName"></strong><small data-dial></small></span>
+        <em aria-hidden="true">&#9662;</em>
+        <select id="country" aria-label="Country"></select>
+      </div>
+      <div class="row">
+        <div><span class="label">CODE</span><div class="dial box"><span data-flag></span><b>+</b><span id="dialNum"></span></div></div>
+        <div><label class="label" for="num">PHONE NUMBER</label><input id="num" class="box" type="tel" inputmode="tel" maxlength="24" autocomplete="tel" placeholder="Paste full number"></div>
+      </div>
+      <p class="picked"><span class="flag" data-flag></span><span id="pickedText"></span></p>
       <label id="followBox" hidden><input id="follow" type="checkbox"><span id="followText"></span></label>
-      <button id="gen" type="submit">Get Pair Code</button>
+      <button id="gen" type="submit">Generate Code</button>
     </form>
     <div aria-live="polite">
       <div id="code" hidden></div>
@@ -126,18 +113,17 @@
       <button id="copy" type="button" hidden>Copy Code</button>
       <button id="force" type="button" hidden>Get New Code</button>
     </div>
-    <ol>
-      <li>Number likh kar code hasil karein</li>
-      <li>WhatsApp &gt; Linked devices &gt; Link a device</li>
-      <li>"Link with phone number" par code dalein</li>
-    </ol>
-    <a id="channel" target="_blank" rel="noopener" hidden>Hamara WhatsApp channel</a>
+    <p class="path">Linked Devices &rarr; Link with phone number</p>
   </section>
+  <div class="stats">
+    <div><strong id="sCmd">–</strong><span>Commands</span></div>
+    <div><strong id="sUsers">–</strong><span>Online bots</span></div>
+    <div><strong>24/7</strong><span>Active</span></div>
+  </div>
+  <a id="channel" target="_blank" rel="noopener" hidden>Hamara WhatsApp channel</a>
   <footer>Powered by ♡𝘔𝘢𝘧𝘪𝘢-𝘏𝘢𝘤𝘬𝘦𝘳-𝘔𝘥-⁴²⁴</footer>
 </main>
 <div id="player">
-  <img id="disc" src="/media/site-dp-small.jpg" alt="">
-  <span id="track">Gaana 1</span>
   <button id="play" type="button" aria-label="Play music">&#9654;&#xFE0E;</button>
   <button id="next" type="button" aria-label="Next song">&#9197;&#xFE0E;</button>
 </div>
@@ -145,6 +131,33 @@
 <script>
 const $ = id => document.getElementById(id);
 let last = '';
+// Countries: ISO code, name, dial code
+const countries = 'PK Pakistan 92|IN India 91|BD Bangladesh 880|AF Afghanistan 93|NP Nepal 977|LK Sri_Lanka 94|AE UAE 971|SA Saudi_Arabia 966|QA Qatar 974|KW Kuwait 965|OM Oman 968|BH Bahrain 973|IQ Iraq 964|IR Iran 98|TR Turkey 90|EG Egypt 20|MA Morocco 212|DZ Algeria 213|NG Nigeria 234|GH Ghana 233|KE Kenya 254|TZ Tanzania 255|UG Uganda 256|ZA South_Africa 27|ZW Zimbabwe 263|ID Indonesia 62|MY Malaysia 60|PH Philippines 63|TH Thailand 66|VN Vietnam 84|CN China 86|JP Japan 81|KR South_Korea 82|GB United_Kingdom 44|US United_States 1|CA Canada 1|DE Germany 49|FR France 33|IT Italy 39|ES Spain 34|NL Netherlands 31|RU Russia 7|BR Brazil 55|MX Mexico 52|AR Argentina 54|CO Colombia 57|AU Australia 61'
+  .split('|').map(c => c.split(' '));
+const flag = iso => String.fromCodePoint(...[...iso].map(c => 127397 + c.charCodeAt(0)));
+countries.forEach((c, i) => $('country').add(new Option(`${flag(c[0])} ${c[1].replace('_', ' ')} (+${c[2]})`, i)));
+let dial = '92';
+function pick() {
+  const [iso, name, code] = countries[$('country').value];
+  dial = code;
+  document.querySelectorAll('[data-flag]').forEach(e => e.textContent = flag(iso));
+  document.querySelector('[data-dial]').textContent = '+' + code;
+  $('cName').textContent = name.replace('_', ' ');
+  $('dialNum').textContent = code;
+  $('pickedText').textContent = `${$('cName').textContent} selected — type or paste your number.`;
+}
+$('country').onchange = pick;
+pick();
+// Accepts a local number (0300...) or a pasted full one (+92300..., 0092300..., 92300...)
+function fullNumber(raw) {
+  let n = raw.replace(/\D/g, '');
+  if (raw.trim().startsWith('+')) return n;
+  if (n.startsWith('00')) return n.slice(2);
+  if (n.startsWith('0')) return dial + n.slice(1);
+  if (n.startsWith(dial) && n.length >= dial.length + 9) return n;
+  return n && dial + n;
+}
+
 function show(msg, code, force) {
   $('msg').textContent = msg;
   $('code').textContent = code || '';
@@ -172,11 +185,11 @@ getJSON('/api/follow-channels').then(d => {
   $('followText').textContent = `Follow the owner's WhatsApp channels (${d.count}) from my number (optional)`;
   $('followBox').hidden = false;
 }).catch(() => {});
-$('num').oninput = () => $('num').value = $('num').value.replace(/\D/g, '');
+$('num').oninput = () => $('num').value = $('num').value.replace(/[^\d+ ()-]/g, '');
 $('form').onsubmit = e => {
   e.preventDefault();
-  last = $('num').value;
-  if (last.length < 10) return show('Enter your number with country code.');
+  last = fullNumber($('num').value);
+  if (last.length < 10 || last.length > 15) return show('Enter a valid phone number.');
   run(async () => handle(await getJSON(codeUrl())));
 };
 $('force').onclick = () => run(async () => {
@@ -206,11 +219,9 @@ const playSong = () => song.play().catch(() => {});
 function nextSong() {
   songIndex = (songIndex + 1) % songs.length;
   song.src = songs[songIndex];
-  $('track').textContent = 'Gaana ' + (songIndex + 1);
   playSong();
 }
 function setPlaying(on) {
-  $('player').classList.toggle('playing', on);
   $('play').textContent = on ? '\u23F8\uFE0E' : '\u25B6\uFE0E';
   $('play').setAttribute('aria-label', on ? 'Pause music' : 'Play music');
 }
@@ -219,14 +230,6 @@ song.onpause = () => setPlaying(false);
 song.onended = nextSong;
 $('play').onclick = () => song.paused ? playSong() : song.pause();
 $('next').onclick = nextSong;
-$('enter').onclick = () => { $('welcome').classList.add('gone'); playSong(); };
-
-for (let i = 0; i < 22; i++) {
-  const h = document.createElement('i');
-  h.textContent = '\u2665';
-  h.style.cssText = `left:${Math.random() * 100}%;font-size:${10 + Math.random() * 18}px;opacity:${.15 + Math.random() * .4};animation-duration:${9 + Math.random() * 10}s;animation-delay:-${Math.random() * 18}s`;
-  $('hearts').append(h);
-}
 </script>
 </body>
 </html>
