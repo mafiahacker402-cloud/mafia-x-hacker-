@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#08050a">
 <title>MAFIA-MD | Pair Code</title>
 <link rel="icon" href="/media/site-dp-small.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
   :root{--pink:#ff1f8f;--gold:#ffcc4d;--line:rgba(255,204,77,.22)}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -44,13 +47,64 @@
   footer{grid-column:1/-1;font-size:12px;color:#8d7d92;text-align:center}
   @media(min-width:760px){main{grid-template-columns:1fr 1fr;column-gap:56px;align-items:center}.ring{width:310px}}
   [hidden]{display:none !important}
+
+  /* Romantic theme */
+  :root{--pink:#ff3d8b;--rose:#ff85b3;--gold:#ffd58a;--line:rgba(255,133,179,.28)}
+  body{background:#14040d;font-family:Poppins,system-ui,sans-serif}
+  body::before{background:radial-gradient(70% 50% at 50% 0,rgba(255,61,139,.34),transparent 70%),radial-gradient(55% 45% at 0 100%,rgba(176,18,74,.45),transparent 70%),radial-gradient(55% 45% at 100% 80%,rgba(130,40,140,.35),transparent 70%)}
+  .script,h1,h2{font-family:"Great Vibes",cursive;font-weight:400}
+  h1{font-size:58px;letter-spacing:0;line-height:1.25;background:linear-gradient(100deg,var(--gold),#fff 30%,var(--rose) 55%,var(--gold));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;animation:shine 6s linear infinite}
+  h1 b{font-weight:400}
+  h2{font-size:34px;color:#ffd3e3}
+  .tag{color:var(--rose)}
+  .ring{background:conic-gradient(var(--pink),var(--gold),var(--rose),var(--pink));animation:glow 2.4s ease-in-out infinite}
+  .stats div{border-radius:16px;background:rgba(255,133,179,.07)}
+  .card{border-radius:30px;background:linear-gradient(160deg,rgba(255,133,179,.13),rgba(40,8,26,.74) 40%);box-shadow:0 20px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12),0 0 40px rgba(255,61,139,.18)}
+  input,button{border-radius:999px}
+  input{background:rgba(10,2,7,.75);border-color:#5a2442}
+  button{background:linear-gradient(90deg,#ff5fa2,#d9145f)}
+  #copy,#force{background:#3a1429}
+  #code{border-color:var(--rose);color:#fff;background:rgba(255,61,139,.14)}
+  li::before{content:"\2665";border-color:var(--rose);color:var(--rose)}
+  footer{padding-bottom:70px}
+
+  #hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  #hearts i{position:absolute;bottom:-40px;font-style:normal;color:var(--rose);animation:rise linear infinite}
+  main,#welcome,#player{position:relative;z-index:1}
+
+  #welcome{position:fixed;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 40%,#4a0a29,#10030a 70%);transition:opacity .7s,visibility .7s}
+  #welcome.gone{opacity:0;visibility:hidden}
+  #welcome .heart{font-size:74px;color:var(--pink);text-shadow:0 0 35px var(--pink);animation:beat 1.2s ease-in-out infinite}
+  #welcome .script{font-size:44px;color:#ffd3e3}
+  #welcome p:not(.script){color:#d9aec0;font-size:14px}
+  #enter{width:auto;padding:15px 38px;margin-top:8px}
+
+  #player{position:fixed;right:12px;bottom:12px;z-index:5;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 8px;border-radius:999px;border:1px solid var(--line);background:rgba(36,7,22,.92);backdrop-filter:blur(10px);font-size:13px;white-space:nowrap}
+  #disc{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--rose);animation:spin 5s linear infinite;animation-play-state:paused}
+  #player.playing #disc{animation-play-state:running}
+  #player button{width:40px;height:40px;padding:0;font-size:14px;box-shadow:none;flex:none}
+
+  @media(max-width:759px){#track{display:none}#player{gap:8px;padding:6px 8px 6px 6px}}
+  @keyframes shine{to{background-position:-250% 0}}
+  @keyframes glow{0%,100%{box-shadow:0 0 30px rgba(255,61,139,.45)}50%{box-shadow:0 0 65px rgba(255,61,139,.85)}}
+  @keyframes rise{to{transform:translate(40px,-110vh) rotate(35deg);opacity:0}}
+  @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){*{animation:none !important}#hearts{display:none}}
 </style>
 </head>
 <body>
+<div id="welcome">
+  <div class="heart" aria-hidden="true">&#9829;</div>
+  <p class="script">Khush Aamdeed</p>
+  <p>MAFIA X MD ki duniya mein</p>
+  <button id="enter" type="button">Dil se andar aayein &#9829;</button>
+</div>
+<div id="hearts" aria-hidden="true"></div>
 <main>
   <section class="hero">
     <div class="ring"><img src="/media/site-dp.jpg" alt="MAFIA X MD"></div>
-    <h1>MAFIA <b>X</b> MD</h1>
+    <h1>Mafia <b>X</b> Md</h1>
     <p class="tag">WhatsApp MD Bot</p>
     <div class="stats">
       <div><strong id="sCmd">–</strong><span>Commands</span></div>
@@ -81,6 +135,13 @@
   </section>
   <footer>Powered by ♡𝘔𝘢𝘧𝘪𝘢-𝘏𝘢𝘤𝘬𝘦𝘳-𝘔𝘥-⁴²⁴</footer>
 </main>
+<div id="player">
+  <img id="disc" src="/media/site-dp-small.jpg" alt="">
+  <span id="track">Gaana 1</span>
+  <button id="play" type="button" aria-label="Play music">&#9654;&#xFE0E;</button>
+  <button id="next" type="button" aria-label="Next song">&#9197;&#xFE0E;</button>
+</div>
+<audio id="song" src="/media/menu-song.mp3" preload="none"></audio>
 <script>
 const $ = id => document.getElementById(id);
 let last = '';
@@ -136,6 +197,36 @@ getJSON('/api/info').then(d => {
   $('sUsers').textContent = d.activeSessions;
   if (/^https:\/\//.test(d.channel || '')) { $('channel').href = d.channel; $('channel').hidden = false; }
 }).catch(() => {});
+
+// Music: browsers only allow sound after a tap, so the welcome button starts it
+const songs = ['/media/menu-song.mp3', '/media/song.mp3'];
+let songIndex = 0;
+const song = $('song');
+const playSong = () => song.play().catch(() => {});
+function nextSong() {
+  songIndex = (songIndex + 1) % songs.length;
+  song.src = songs[songIndex];
+  $('track').textContent = 'Gaana ' + (songIndex + 1);
+  playSong();
+}
+function setPlaying(on) {
+  $('player').classList.toggle('playing', on);
+  $('play').textContent = on ? '\u23F8\uFE0E' : '\u25B6\uFE0E';
+  $('play').setAttribute('aria-label', on ? 'Pause music' : 'Play music');
+}
+song.onplay = () => setPlaying(true);
+song.onpause = () => setPlaying(false);
+song.onended = nextSong;
+$('play').onclick = () => song.paused ? playSong() : song.pause();
+$('next').onclick = nextSong;
+$('enter').onclick = () => { $('welcome').classList.add('gone'); playSong(); };
+
+for (let i = 0; i < 22; i++) {
+  const h = document.createElement('i');
+  h.textContent = '\u2665';
+  h.style.cssText = `left:${Math.random() * 100}%;font-size:${10 + Math.random() * 18}px;opacity:${.15 + Math.random() * .4};animation-duration:${9 + Math.random() * 10}s;animation-delay:-${Math.random() * 18}s`;
+  $('hearts').append(h);
+}
 </script>
 </body>
 </html>
